@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SalesPath - Daily Task Tracker</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            'bp-50': '#e8f3ff',
+            'bp-100': '#d2e9ff',
+            'bp-200': '#a8d4ff',
+            'bp-300': '#70b5f8',
+            'bp-400': '#378fe9',
+            'bp-500': '#0a66c2',
+            'bp-600': '#004182'
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    .xp-float {
+      position: fixed;
+      right: 20px;
+      top: 100px;
+      background: #0a66c2;
+      color: white;
+      padding: 4px 10px;
+      border-radius: 9999px;
+      font-weight: bold;
+      animation: floatUp 1.5s ease forwards;
+      z-index: 9999;
+    }
+    @keyframes floatUp {
+      0% { opacity: 1; transform: translateY(0); }
+      100% { opacity: 0; transform: translateY(-50px); }
+    }
+  </style>
+</head>
+<body class="bg-gradient-to-br from-bp-50 to-bp-100 min-h-screen">
+  <div class="container mx-auto px-4 py-6 max-w-4xl">
+    <!-- Header -->
+    <div class="bg-white rounded-2xl shadow-lg p-6 mb-6">
+      <div class="flex justify-between items-center mb-4">
+        <div>
+          <h1 class="text-3xl font-bold text-bp-600">SalesPath</h1>
+          <p class="text-bp-400">Level up your sales game daily</p>
+        </div>
+        <div class="flex gap-3">
+          <button id="shopToggle" class="bg-yellow-500 text-white px-4 py-2 rounded-lg hover:bg-yellow-600 transition-colors">
+            XP Shop
+          </button>
+        </div>
+      </div>
+
+      <!-- Level & XP -->
+      <div class="bg-gradient-to-r from-bp-50 to-bp-100 rounded-xl p-4 mb-4 flex justify-between">
+        <div>
+          <div class="text-lg font-bold text-bp-600">Level <span id="currentLevel">1</span></div>
+          <div class="text-sm text-bp-500" id="levelTitle">Sales Rookie</div>
+        </div>
+        <div>
+          <div class="text-sm text-bp-600">XP: <span id="currentXP">0</span></div>
+        </div>
+      </div>
+
+      <!-- Llama -->
+      <div class="bg-gradient-to-br from-yellow-50 to-orange-50 rounded-xl p-6 border-2 border-yellow-200 text-center">
+        <h3 class="text-lg font-bold text-bp-600 mb-2">🦙 Your Sales Llama</h3>
+        <div class="relative inline-block">
+          <img src="https://i.imgur.com/zgQ8490.png" class="w-40 h-40 object-contain relative z-5">
+          <img id="llamaPants" class="absolute hidden" style="top:0;left:0;z-index:10;">
+          <img id="llamaShoes" class="absolute hidden" style="top:0;left:0;z-index:15;">
+          <img id="llamaNeckwear" class="absolute hidden" style="top:0;left:0;z-index:20;">
+          <img id="llamaHeadwear" class="absolute hidden" style="top:0;left:0;z-index:25;">
+          <img id="llamaAccessories" class="absolute hidden" style="top:0;left:0;z-index:30;">
+        </div>
+      </div>
+    </div>
+
+    <!-- Activities -->
+    <div id="mainView">
+      <div class="bg-white rounded-2xl shadow-lg p-6 mb-6">
+        <h2 class="text-2xl font-bold text-bp-600 mb-4">Today's Focus</h2>
+        <div id="focusActivities" class="space-y-3"></div>
+      </div>
+    </div>
+
+    <!-- Shop -->
+    <div id="shopView" class="hidden">
+      <div class="bg-white rounded-2xl shadow-lg p-6">
+        <div class="flex justify-between items-center mb-6">
+          <h2 class="text-2xl font-bold text-bp-600">🛍️ XP Shop</h2>
+          <div class="text-lg font-bold text-yellow-600">💰 <span id="shopXP">0</span> XP</div>
+        </div>
+        <div class="flex gap-2 mb-6 overflow-x-auto">
+          <button class="shop-category-btn bg-bp-500 text-white px-4 py-2 rounded-lg" data-category="headwear">🎩 Headwear</button>
+          <button class="shop-category-btn bg-bp-300 text-bp-700 px-4 py-2 rounded-lg" data-category="neckwear">👔 Neckwear</button>
+          <button class="shop-category-btn bg-bp-300 text-bp-700 px-4 py-2 rounded-lg" data-category="pants">👖 Pants</button>
+          <button class="shop-category-btn bg-bp-300 text-bp-700 px-4 py-2 rounded-lg" data-category="shoes">👟 Shoes</button>
+          <button class="shop-category-btn bg-purple-500 text-white px-4 py-2 rounded-lg" data-category="accessories">🎁 Accessories</button>
+        </div>
+        <div id="shopItems" class="grid md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Focus Modal -->
+  <div id="focusModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+    <div class="bg-white rounded-2xl p-6 w-full max-w-lg">
+      <h3 class="text-xl font-bold text-bp-600 mb-4">🌟 What are you focused on today?</h3>
+      <form id="focusForm" class="space-y-3">
+        <div><input class="w-full border p-2 rounded mb-1" placeholder="Activity 1" required><input type="number" class="w-full border p-2 rounded" placeholder="Goal" required></div>
+        <div><input class="w-full border p-2 rounded mb-1" placeholder="Activity 2" required><input type="number" class="w-full border p-2 rounded" placeholder="Goal" required></div>
+        <div><input class="w-full border p-2 rounded mb-1" placeholder="Activity 3" required><input type="number" class="w-full border p-2 rounded" placeholder="Goal" required></div>
+        <div><input class="w-full border p-2 rounded mb-1" placeholder="Activity 4" required><input type="number" class="w-full border p-2 rounded" placeholder="Goal" required></div>
+        <button class="bg-bp-500 text-white px-4 py-2 rounded w-full">Save</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    class SalesTracker {
+      constructor(){
+        this.data=JSON.parse(localStorage.getItem('salesTrackerData'))||{
+          stats:{totalXP:0,level:1},shop:{equipped:{headwear:null,neckwear:null,pants:null,shoes:null,accessories:null},purchased:[]},focusDate:null,focusActivities:[]
+        };
+        this.shopItems={
+          headwear:[
+            {id:'hat1',name:'Cool Hat',price:75,thumb:'https://i.imgur.com/QoBM2Du.png',image:'https://i.imgur.com/r6L0Yg1.png'},
+            {id:'hat2',name:'Silly Hat',price:60,thumb:'https://i.imgur.com/1uG1sJh.png',image:'https://i.imgur.com/tWUl2Iz.png'}
+          ],
+          neckwear:[
+            {id:'neck1',name:'Cool Necktie',price:50,thumb:'https://i.imgur.com/BfDS7mI.png',image:'https://i.imgur.com/X4wSwdR.png'},
+            {id:'neck2',name:'Silly Neckwear',price:40,thumb:'https://i.imgur.com/rRoOY9E.png',image:'https://i.imgur.com/wYOH3ah.png'}
+          ],
+          pants:[
+            {id:'pants1',name:'Cool Pants',price:70,thumb:'https://i.imgur.com/lzPAKyL.png',image:'https://i.imgur.com/O2sMwsc.png'},
+            {id:'pants2',name:'Silly Pants',price:50,thumb:'https://i.imgur.com/A6gfUej.png',image:'https://i.imgur.com/1z0ZDVZ.png'}
+          ],
+          shoes:[
+            {id:'shoes1',name:'Cool Shoes',price:60,thumb:'https://i.imgur.com/YrmbXe9.png',image:'https://i.imgur.com/90C8TNe.png'},
+            {id:'shoes2',name:'Silly Shoes',price:45,thumb:'https://i.imgur.com/K0GUBle.png',image:'https://i.imgur.com/xooykYg.png'}
+          ],
+          accessories:[
+            {id:'acc1',name:'Sunglasses',price:40,thumb:'https://i.imgur.com/3PCFnWc.png',image:'https://i.imgur.com/UZ6jX96.png'},
+            {id:'acc2',name:'Cell Phone',price:50,thumb:'https://i.imgur.com/QLyFZPb.png',image:'https://i.imgur.com/zvjSDcX.png'},
+            {id:'acc3',name:'Iced Coffee',price:30,thumb:'https://i.imgur.com/gzk37Mh.png',image:'https://i.imgur.com/EbJ63wc.png'},
+            {id:'acc4',name:'Mustache',price:25,thumb:'https://i.imgur.com/f2RKF47.png',image:'https://i.imgur.com/kngbJ8M.png'},
+            {id:'acc5',name:'Protein Shaker',price:35,thumb:'https://i.imgur.com/DH1H5c1.png',image:'https://i.imgur.com/dqSy2Ji.png'}
+          ]
+        };
+        this.init();
+      }
+
+      init(){
+        this.updateUI();
+        if(this.data.focusDate!==new Date().toDateString()){
+          document.getElementById('focusModal').classList.remove('hidden');
+        }
+        document.getElementById('focusForm').addEventListener('submit',(e)=>{
+          e.preventDefault();
+          const inputs=[...e.target.querySelectorAll('input')];
+          this.data.focusActivities=[];
+          for(let i=0;i<inputs.length;i+=2){
+            const name=inputs[i].value;
+            const goal=parseInt(inputs[i+1].value)||1;
+            this.data.focusActivities.push({name,goal,progress:0,xp:Math.floor(Math.random()*20)+10});
+          }
+          this.data.focusDate=new Date().toDateString();
+          this.save();this.updateFocus();document.getElementById('focusModal').classList.add('hidden');
+        });
+        document.getElementById('shopToggle').addEventListener('click',()=>this.toggleView());
+        document.addEventListener('click',(e)=>{
+          if(e.target.classList.contains('shop-item-btn')){
+            const id=e.target.dataset.id;this.handleShop(id);
+          }
+        });
+      }
+
+      save(){localStorage.setItem('salesTrackerData',JSON.stringify(this.data));}
+      toggleView(){
+        document.getElementById('mainView').classList.toggle('hidden');
+        document.getElementById('shopView').classList.toggle('hidden');
+        this.updateShopView();
+      }
+
+      updateUI(){
+        document.getElementById('currentXP').textContent=this.data.stats.totalXP;
+        document.getElementById('shopXP').textContent=this.data.stats.totalXP;
+        this.updateFocus();
+      }
+
+      updateFocus(){
+        const wrap=document.getElementById('focusActivities');wrap.innerHTML='';
+        this.data.focusActivities.forEach((a,idx)=>{
+          const div=document.createElement('div');
+          div.className='flex justify-between items-center bg-bp-50 p-3 rounded';
+          div.innerHTML=`<span>${a.name} (${a.progress}/${a.goal})</span><button class=\"bg-bp-500 text-white px-3 py-1 rounded\">+1</button>`;
+          div.querySelector('button').onclick=()=>{a.progress++;this.data.stats.totalXP+=a.xp;this.showXP(`+${a.xp} XP`);this.save();this.updateFocus();};
+          wrap.appendChild(div);
+        });
+      }
+
+      updateShopView(){
+        const shopItemsDiv=document.getElementById('shopItems');shopItemsDiv.innerHTML='';
+        const allItems=Object.values(this.shopItems).flat();
+        allItems.forEach(item=>{
+          const owned=this.data.shop.purchased.includes(item.id);
+          const equipped=Object.values(this.data.shop.equipped).includes(item.id);
+          const canAfford=this.data.stats.totalXP>=item.price;
+          let label='',classes='';
+          if(equipped){label='✓ Equipped';classes='bg-green-500 text-white';}
+          else if(owned){label='Equip';classes='bg-bp-500 text-white';}
+          else if(canAfford){label='Buy';classes='bg-yellow-500 text-white';}
+          else{label='Locked';classes='bg-gray-300 text-gray-500';}
+          const div=document.createElement('div');
+          div.className='bg-bp-50 rounded-xl p-4 text-center';
+          div.innerHTML=`<img src=\"${item.thumb}\" class=\"w-16 h-16 mb-2 mx-auto\"><div>${item.name}</div><div class=\"text-sm text-yellow-600\">${item.price} XP</div><button class=\"shop-item-btn w-full mt-2 p-1 rounded ${classes}\" data-id=\"${item.id}\">${label}</button>`;
+          shopItemsDiv.appendChild(div);
+        });
+      }
+
+      handleShop(id){
+        const item=this.findItem(id);if(!item)return;
+        const owned=this.data.shop.purchased.includes(item.id);
+        const category=this.findCategory(id);
+        if(Object.values(this.data.shop.equipped).includes(id))return;
+        if(owned){this.data.shop.equipped[category]=id;this.updateLlama();}
+        else if(this.data.stats.totalXP>=item.price){this.data.stats.totalXP-=item.price;this.data.shop.purchased.push(id);this.data.shop.equipped[category]=id;this.updateLlama();}
+        this.save();this.updateUI();this.updateShopView();
+      }
+
+      findItem(id){return Object.values(this.shopItems).flat().find(i=>i.id===id);}
+      findCategory(id){for(const c in this.shopItems){if(this.shopItems[c].find(i=>i.id===id))return c;}return null;}
+
+      updateLlama(){
+        ['Pants','Shoes','Neckwear','Headwear','Accessories'].forEach(c=>{
+          const el=document.getElementById('llama'+c);el.classList.add('hidden');el.src='';
+        });
+        for(const cat in this.data.shop.equipped){
+          const id=this.data.shop.equipped[cat];if(!id)continue;const item=this.findItem(id);
+          const el=document.getElementById('llama'+cat.charAt(0).toUpperCase()+cat.slice(1));
+          if(el){el.src=item.image;el.classList.remove('hidden');}
+        }
+      }
+
+      showXP(text){
+        const div=document.createElement('div');div.className='xp-float';div.textContent=text;
+        document.body.appendChild(div);setTimeout(()=>div.remove(),1500);
+      }
+    }
+    document.addEventListener('DOMContentLoaded',()=>new SalesTracker());
+  </script>
+</body>
+</html>
